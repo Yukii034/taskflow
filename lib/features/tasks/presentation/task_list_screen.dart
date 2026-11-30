@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'tasks_view_model.dart';
 import 'task_form_screen.dart';
+import '../../../core/task_failure.dart';
 
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
@@ -26,7 +27,7 @@ class TaskListScreen extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
+        onPressed: viewModel.isSaving ? null : () async {
           final draft = await context.push<TaskDraft>('/new');
           if (!context.mounted || draft == null) return;
 
@@ -41,10 +42,10 @@ class TaskListScreen extends StatelessWidget {
                 const SnackBar(content: Text('Tarea creada')),
               );
             }
-          } catch (_) {
+          } catch (error) {
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('No se pudo crear la tarea')),
+                 SnackBar(content: Text(error is TaskFailure ? error.message : 'No se pudo crear la tarea')),
               );
             }
           }

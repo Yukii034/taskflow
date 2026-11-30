@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import 'tasks_view_model.dart';
+import '../../../core/task_failure.dart';
 
 
 class TaskDetailScreen extends StatelessWidget {
@@ -82,10 +83,10 @@ class TaskDetailScreen extends StatelessWidget {
                           const SnackBar(content: Text('Tarea actualizada')),
                         );
                       }
-                    } catch (_) {
+                    } catch (error) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('No se pudo actualizar')),
+                          SnackBar(content: Text(error is TaskFailure ? error.message : 'No se pudo actualizar')),
                         );
                       }
                     }
@@ -116,10 +117,10 @@ class TaskDetailScreen extends StatelessWidget {
                     try {
                       await context.read<TasksViewModel>().deleteTask(task.id);
                       if (context.mounted) context.pop();
-                    } catch (_) {
+                    } catch (error) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('No se pudo eliminar la tarea')),
+                          SnackBar(content: Text(error is TaskFailure ? error.message : 'No se pudo eliminar la tarea')),
                         );
                       }
                     }

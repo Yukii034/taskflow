@@ -118,3 +118,20 @@ TaskFlow permite crear, editar el título y eliminar tareas mediante `TaskApiSer
 JSONPlaceholder responde como si guardara los cambios, pero **no los persiste**. Por eso, al actualizar la lista o reiniciar la app, vuelven los datos originales. TaskFlow actualiza su lista en memoria solo después de recibir una respuesta correcta; si la petición falla, muestra un mensaje de error y no anuncia éxito.
 
 La descripción y la prioridad se mantienen solo de forma local, porque la API únicamente conoce `title`, `completed` y `userId`.
+
+## Manejo de errores
+
+`RemoteTaskRepository` traduce las excepciones de Dio a `TaskFailure`, con mensajes comprensibles para el usuario. El detalle técnico solo se imprime en la consola.
+
+| Situación | Mensaje mostrado | Cómo provocarla |
+|-----------|------------------|-----------------|
+| Sin conexión | "Revisa tu conexión a internet." | Desactivar internet y pulsar Actualizar |
+| Tiempo agotado | "El servidor tardó demasiado." | Limitar la red del emulador |
+| Respuesta HTTP (4xx/5xx) | "La API respondió con HTTP 404." | Cambiar temporalmente `/todos` por `/ruta-inexistente` |
+| Datos inesperados | "La API devolvió datos inesperados." | Respuesta con formato distinto al esperado |
+
+### Reintento y envíos repetidos
+
+- La lista ofrece **Reintentar** tras un error de carga.
+- Mientras se crea, edita o elimina una tarea, `isSaving` deshabilita los botones para evitar envíos duplicados (por ejemplo, dos POST). Se vuelve a habilitar en `finally`, incluso si hubo error.
+- Las escrituras no se reintentan automáticamente, porque repetir un POST podría duplicar la creación.

@@ -135,3 +135,11 @@ La descripción y la prioridad se mantienen solo de forma local, porque la API �
 - La lista ofrece **Reintentar** tras un error de carga.
 - Mientras se crea, edita o elimina una tarea, `isSaving` deshabilita los botones para evitar envíos duplicados (por ejemplo, dos POST). Se vuelve a habilitar en `finally`, incluso si hubo error.
 - Las escrituras no se reintentan automáticamente, porque repetir un POST podría duplicar la creación.
+
+## Preferencias locales
+
+TaskFlow guarda el nombre del usuario con `shared_preferences` (`SharedPreferencesAsync`) bajo la clave `user_name`. Si no hay nada guardado, muestra "Estudiante".
+
+Es una **preferencia local no sensible**, no una sesión autenticada: la API (JSONPlaceholder) no requiere login y no se guardan contraseñas ni tokens.
+
+El nombre se muestra en la pantalla de Configuración y en el encabezado de la lista, y se conserva al cerrar y volver a abrir la app.

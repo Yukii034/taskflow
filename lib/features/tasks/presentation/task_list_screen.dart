@@ -6,6 +6,9 @@ import 'tasks_view_model.dart';
 import 'task_form_screen.dart';
 import '../../../core/task_failure.dart';
 
+import '../../../core/user_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
 
@@ -23,6 +26,13 @@ class TaskListScreen extends StatelessWidget {
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
+          ),
+          IconButton(
+            tooltip: 'Configuración',
+            onPressed: () async {
+              await context.push('/settings');
+              if (context.mounted) (context as Element).markNeedsBuild();},
+            icon: const Icon(Icons.settings),
           ),
         ],
       ),
@@ -92,26 +102,70 @@ class TaskListScreen extends StatelessWidget {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () => context.read<TasksViewModel>().loadTasks(),
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        itemCount: viewModel.tasks.length,
-        itemBuilder: (context, index) {
-          final task = viewModel.tasks[index];
-          return Card(
-            child: ListTile(
-              leading: Icon(task.isCompleted
-                  ? Icons.check_circle
-                  : Icons.radio_button_unchecked),
-              title: Text(task.title),
-              subtitle: Text('Prioridad: ${task.priority}'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/task/${task.id}'),
+    return Column(
+      children: [
+        const _UserGreeting(),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => context.read<TasksViewModel>().loadTasks(),
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              itemCount: viewModel.tasks.length,
+              itemBuilder: (context, index) {
+                final task = viewModel.tasks[index];
+                return Card(
+                  child: ListTile(
+                    leading: Icon(task.isCompleted
+                        ? Icons.check_circle
+                        : Icons.radio_button_unchecked),
+                    title: Text(task.title),
+                    subtitle: Text('Prioridad: ${task.priority}'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/task/${task.id}'),
+                  ),
+                );
+              },
             ),
-          );
-        },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _UserGreeting extends StatefulWidget {
+  const _UserGreeting();
+
+  @override
+  State<_UserGreeting> createState() => _UserGreetingState();
+}
+
+class _UserGreetingState extends State<_UserGreeting> {
+  String _name = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final name = await UserPreferences(SharedPreferencesAsync()).readName();
+    if (!mounted) return;
+    setState(() => _name = name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          _name.isEmpty ? '' : '¡Hola, $_name!',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
       ),
     );
   }

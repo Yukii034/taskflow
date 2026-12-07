@@ -143,3 +143,15 @@ TaskFlow guarda el nombre del usuario con `shared_preferences` (`SharedPreferenc
 Es una **preferencia local no sensible**, no una sesión autenticada: la API (JSONPlaceholder) no requiere login y no se guardan contraseñas ni tokens.
 
 El nombre se muestra en la pantalla de Configuración y en el encabezado de la lista, y se conserva al cerrar y volver a abrir la app.
+
+## Búsqueda y filtros
+
+La lista permite buscar tareas por título (sin distinguir mayúsculas) y activar "Solo pendientes". Ambos filtros se combinan y trabajan sobre una lista derivada (`visibleTasks`): no modifican las tareas cargadas ni consultan de nuevo la API. El botón **Limpiar filtros** restablece el texto y el filtro.
+
+Si ningún resultado coincide, se muestra "No hay resultados para estos filtros.", que es distinto del estado vacío de la API.
+
+### Accesibilidad básica
+
+- Los botones de solo icono tienen `tooltip`.
+- El estado de cada tarea se comunica con un icono y una etiqueta semántica, no solo con color.
+- Se comprobó la interfaz con tamaño de texto grande.

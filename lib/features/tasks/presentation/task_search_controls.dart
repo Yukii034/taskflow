@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'tasks_view_model.dart';
 
 class TaskSearchControls extends StatefulWidget {
@@ -13,41 +14,45 @@ class _TaskSearchControlsState extends State<TaskSearchControls> {
   @override
   void initState() {
     super.initState();
-    _search = TextEditingController(
-      text: context.read<TasksViewModel>().query,
-    );
+    _search = TextEditingController(text: context.read<TasksViewModel>().query);
   }
+
   @override
-  void dispose() { _search.dispose(); super.dispose(); }
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final model = context.watch<TasksViewModel>();
     return Padding(
       padding: const EdgeInsets.all(16),
-      child: Column(children: [
-        TextField(
-          controller: _search,
-          decoration: const InputDecoration(
-            labelText: 'Buscar por título',
-            prefixIcon: Icon(Icons.search),
+      child: Column(
+        children: [
+          TextField(
+            controller: _search,
+            decoration: const InputDecoration(
+              labelText: 'Buscar por título',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onChanged: context.read<TasksViewModel>().setQuery,
           ),
-          onChanged: context.read<TasksViewModel>().setQuery,
-        ),
-        SwitchListTile(
-          title: const Text('Solo pendientes'),
-          value: model.onlyPending,
-          onChanged: context.read<TasksViewModel>().setOnlyPending,
-        ),
-        TextButton.icon(
-          onPressed: () {
-            _search.clear();
-            context.read<TasksViewModel>().clearFilters();
-          },
-          icon: const Icon(Icons.clear_all),
-          label: const Text('Limpiar filtros'),
-        ),
-      ]),
+          SwitchListTile(
+            title: const Text('Solo pendientes'),
+            value: model.onlyPending,
+            onChanged: context.read<TasksViewModel>().setOnlyPending,
+          ),
+          TextButton.icon(
+            onPressed: () {
+              _search.clear();
+              context.read<TasksViewModel>().clearFilters();
+            },
+            icon: const Icon(Icons.clear_all),
+            label: const Text('Limpiar filtros'),
+          ),
+        ],
+      ),
     );
   }
 }

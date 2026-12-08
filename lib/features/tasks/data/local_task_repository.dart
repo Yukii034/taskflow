@@ -57,13 +57,20 @@ class LocalTaskRepository implements TaskRepository {
 
   @override
   Future<Task> createTask(
-    String title, String description, String priority,
+    String title,
+    String description,
+    String priority,
   ) async {
-    final nextId = _tasks.isEmpty ? 1 :
-        _tasks.map((task) => task.id).reduce((a, b) => a > b ? a : b) + 1;
+    final nextId = _tasks.isEmpty
+        ? 1
+        : _tasks.map((task) => task.id).reduce((a, b) => a > b ? a : b) + 1;
     final task = Task(
-      id: nextId, title: title, description: description,
-      priority: priority, isCompleted: false, userId: 1,
+      id: nextId,
+      title: title,
+      description: description,
+      priority: priority,
+      isCompleted: false,
+      userId: 1,
     );
     _tasks.add(task);
     return task;

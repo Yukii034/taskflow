@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'user_preferences.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -16,31 +17,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _load();
   }
+
   Future<void> _load() async {
     final name = await widget.preferences.readName();
     if (!mounted) return;
-    setState(() { _controller.text = name; _loading = false; });
+    setState(() {
+      _controller.text = name;
+      _loading = false;
+    });
   }
+
   @override
-  void dispose() { _controller.dispose(); super.dispose(); }
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   Future<void> _save() async {
     final name = _controller.text.trim();
     if (name.isEmpty) return;
     await widget.preferences.saveName(name);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Nombre guardado')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Nombre guardado')));
   }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Configuración')),
-    body: _loading ? const Center(child: CircularProgressIndicator())
-      : Padding(padding: const EdgeInsets.all(16), child: Column(children: [
-          TextField(controller: _controller,
-            decoration: const InputDecoration(labelText: 'Tu nombre')),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: _save, child: const Text('Guardar')),
-        ])),
+    body: _loading
+        ? const Center(child: CircularProgressIndicator())
+        : Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                TextField(
+                  controller: _controller,
+                  decoration: const InputDecoration(labelText: 'Tu nombre'),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(onPressed: _save, child: const Text('Guardar')),
+              ],
+            ),
+          ),
   );
 }

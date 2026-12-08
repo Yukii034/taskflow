@@ -31,7 +31,7 @@ class TasksViewModel extends ChangeNotifier {
       _tasks = [];
       errorMessage = 'Ocurrió un problema inesperado.';
       debugPrint('Error inesperado: $error');
-} finally {
+    } finally {
       isLoading = false;
       notifyListeners();
     }
@@ -51,67 +51,86 @@ class TasksViewModel extends ChangeNotifier {
     final updated = current.copyWith(isCompleted: !current.isCompleted);
     _repository.save(updated);
     _tasks = [
-      for (final task in _tasks) if (task.id == id) updated else task,
+      for (final task in _tasks)
+        if (task.id == id) updated else task,
     ];
     notifyListeners();
   }
 
-Future<void> createTask(
-  String title, String description, String priority,
-) async {
-  if (isSaving) return;
-  isSaving = true;
-  notifyListeners();
-  try {
-    final created = await _repository.createTask(title, description, priority);
-    _tasks = [..._tasks, created];
-  } finally {
-    isSaving = false;
+  Future<void> createTask(
+    String title,
+    String description,
+    String priority,
+  ) async {
+    if (isSaving) return;
+    isSaving = true;
+    notifyListeners();
+    try {
+      final created = await _repository.createTask(
+        title,
+        description,
+        priority,
+      );
+      _tasks = [..._tasks, created];
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateTask(Task task) async {
+    if (isSaving) return;
+    isSaving = true;
+    notifyListeners();
+    try {
+      await _repository.updateTask(task);
+      _tasks = [
+        for (final item in _tasks)
+          if (item.id == task.id) task else item,
+      ];
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> deleteTask(int id) async {
+    if (isSaving) return;
+    isSaving = true;
+    notifyListeners();
+    try {
+      await _repository.deleteTask(id);
+      _tasks = _tasks.where((task) => task.id != id).toList();
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
+  }
+
+  String query = '';
+  bool onlyPending = false;
+
+  List<Task> get visibleTasks => tasks.where((task) {
+    final matchesText = task.title.toLowerCase().contains(
+      query.trim().toLowerCase(),
+    );
+    final matchesState = !onlyPending || !task.isCompleted;
+    return matchesText && matchesState;
+  }).toList();
+
+  void setQuery(String value) {
+    query = value;
     notifyListeners();
   }
-}
 
-Future<void> updateTask(Task task) async {
-  if (isSaving) return;
-  isSaving = true;
-  notifyListeners();
-  try {
-    await _repository.updateTask(task);
-    _tasks = [for (final item in _tasks) if (item.id == task.id) task else item];
-  } finally {
-    isSaving = false;
+  void setOnlyPending(bool value) {
+    onlyPending = value;
     notifyListeners();
   }
-}
 
-Future<void> deleteTask(int id) async {
-  if (isSaving) return;
-  isSaving = true;
-  notifyListeners();
-  try {
-    await _repository.deleteTask(id);
-    _tasks = _tasks.where((task) => task.id != id).toList();
-  } finally {
-    isSaving = false;
+  void clearFilters() {
+    query = '';
+    onlyPending = false;
     notifyListeners();
   }
-}
-
-String query = '';
-bool onlyPending = false;
-
-List<Task> get visibleTasks => tasks.where((task) {
-  final matchesText = task.title.toLowerCase()
-      .contains(query.trim().toLowerCase());
-  final matchesState = !onlyPending || !task.isCompleted;
-  return matchesText && matchesState;
-}).toList();
-
-void setQuery(String value) { query = value; notifyListeners(); }
-void setOnlyPending(bool value) {
-  onlyPending = value; notifyListeners();
-}
-void clearFilters() {
-  query = ''; onlyPending = false; notifyListeners();
-}
 }

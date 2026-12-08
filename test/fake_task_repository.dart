@@ -38,8 +38,7 @@ class FakeTaskRepository implements TaskRepository {
   Future<void> updateTask(Task task) async => save(task);
 
   @override
-  Future<void> deleteTask(int id) async =>
-      items.removeWhere((t) => t.id == id);
+  Future<void> deleteTask(int id) async => items.removeWhere((t) => t.id == id);
 }
 
 class FailingTaskRepository extends FakeTaskRepository {

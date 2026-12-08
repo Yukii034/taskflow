@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'tasks_view_model.dart';
 import '../../../core/task_failure.dart';
 
-
 class TaskDetailScreen extends StatelessWidget {
   const TaskDetailScreen({super.key, required this.taskId});
 
@@ -31,9 +30,7 @@ class TaskDetailScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text('Prioridad: ${task.priority}'),
                 Text(
-                  task.isCompleted
-                      ? 'Estado: completada'
-                      : 'Estado: pendiente',
+                  task.isCompleted ? 'Estado: completada' : 'Estado: pendiente',
                 ),
                 Text('Usuario: ${task.userId}'),
                 const SizedBox(height: 24),
@@ -56,7 +53,9 @@ class TaskDetailScreen extends StatelessWidget {
                         title: const Text('Editar título'),
                         content: TextField(
                           controller: controller,
-                          decoration: const InputDecoration(labelText: 'Título'),
+                          decoration: const InputDecoration(
+                            labelText: 'Título',
+                          ),
                         ),
                         actions: [
                           TextButton(
@@ -64,20 +63,25 @@ class TaskDetailScreen extends StatelessWidget {
                             child: const Text('Cancelar'),
                           ),
                           FilledButton(
-                            onPressed: () =>
-                                Navigator.pop(dialogContext, controller.text.trim()),
+                            onPressed: () => Navigator.pop(
+                              dialogContext,
+                              controller.text.trim(),
+                            ),
                             child: const Text('Guardar'),
                           ),
                         ],
                       ),
                     );
                     controller.dispose();
-                    if (!context.mounted || newTitle == null || newTitle.length < 3) return;
-
+                    if (!context.mounted ||
+                        newTitle == null ||
+                        newTitle.length < 3) {
+                      return;
+                    }
                     try {
                       await context.read<TasksViewModel>().updateTask(
-                            task.copyWith(title: newTitle),
-                          );
+                        task.copyWith(title: newTitle),
+                      );
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Tarea actualizada')),
@@ -86,7 +90,13 @@ class TaskDetailScreen extends StatelessWidget {
                     } catch (error) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(error is TaskFailure ? error.message : 'No se pudo actualizar')),
+                          SnackBar(
+                            content: Text(
+                              error is TaskFailure
+                                  ? error.message
+                                  : 'No se pudo actualizar',
+                            ),
+                          ),
                         );
                       }
                     }
@@ -102,7 +112,8 @@ class TaskDetailScreen extends StatelessWidget {
                         content: Text('¿Eliminar ${task.title}?'),
                         actions: [
                           TextButton(
-                            onPressed: () => Navigator.pop(dialogContext, false),
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, false),
                             child: const Text('Cancelar'),
                           ),
                           FilledButton(
@@ -120,7 +131,13 @@ class TaskDetailScreen extends StatelessWidget {
                     } catch (error) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(error is TaskFailure ? error.message : 'No se pudo eliminar la tarea')),
+                          SnackBar(
+                            content: Text(
+                              error is TaskFailure
+                                  ? error.message
+                                  : 'No se pudo eliminar la tarea',
+                            ),
+                          ),
                         );
                       }
                     }

@@ -31,17 +31,17 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   }
 
   Future<void> _pickDate() async {
-  final now = DateTime.now();
-  final picked = await showDatePicker(
-    context: context,
-    initialDate: _dueDate ?? now,
-    firstDate: now,
-    lastDate: DateTime(now.year + 5),
-  );
-  if (picked != null) {
-    setState(() => _dueDate = picked);
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dueDate ?? now,
+      firstDate: now,
+      lastDate: DateTime(now.year + 5),
+    );
+    if (picked != null) {
+      setState(() => _dueDate = picked);
+    }
   }
-}
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
@@ -69,7 +69,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               validator: (value) {
                 final title = value?.trim() ?? '';
                 if (title.isEmpty) return 'El título es obligatorio.';
-                if (title.length < 3) return 'El título debe tener al menos 3 caracteres.';
+                if (title.length < 3) {
+                  return 'El título debe tener al menos 3 caracteres.';
+                }
                 return null;
               },
             ),
@@ -82,11 +84,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               initialValue: _priority,
               decoration: const InputDecoration(labelText: 'Prioridad'),
               items: ['Alta', 'Media', 'Baja']
-                  .map((value) => DropdownMenuItem(
-                        value: value, child: Text(value),
-                      ))
+                  .map(
+                    (value) =>
+                        DropdownMenuItem(value: value, child: Text(value)),
+                  )
                   .toList(),
-              onChanged: (value) => setState(() => _priority = value ?? 'Media'),
+              onChanged: (value) =>
+                  setState(() => _priority = value ?? 'Media'),
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(

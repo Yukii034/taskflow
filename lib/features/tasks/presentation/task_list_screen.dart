@@ -8,6 +8,7 @@ import '../../../core/task_failure.dart';
 import '../presentation/task_search_controls.dart';
 
 import '../../../core/user_preferences.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TaskListScreen extends StatelessWidget {
@@ -32,35 +33,44 @@ class TaskListScreen extends StatelessWidget {
             tooltip: 'Configuración',
             onPressed: () async {
               await context.push('/settings');
-              if (context.mounted) (context as Element).markNeedsBuild();},
+              if (context.mounted) (context as Element).markNeedsBuild();
+            },
             icon: const Icon(Icons.settings),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: viewModel.isSaving ? null : () async {
-          final draft = await context.push<TaskDraft>('/new');
-          if (!context.mounted || draft == null) return;
+        onPressed: viewModel.isSaving
+            ? null
+            : () async {
+                final draft = await context.push<TaskDraft>('/new');
+                if (!context.mounted || draft == null) return;
 
-          try {
-            await context.read<TasksViewModel>().createTask(
-                  draft.title,
-                  draft.description,
-                  draft.priority,
-                );
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Tarea creada')),
-              );
-            }
-          } catch (error) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                 SnackBar(content: Text(error is TaskFailure ? error.message : 'No se pudo crear la tarea')),
-              );
-            }
-          }
-        },
+                try {
+                  await context.read<TasksViewModel>().createTask(
+                    draft.title,
+                    draft.description,
+                    draft.priority,
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Tarea creada')),
+                    );
+                  }
+                } catch (error) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          error is TaskFailure
+                              ? error.message
+                              : 'No se pudo crear la tarea',
+                        ),
+                      ),
+                    );
+                  }
+                }
+              },
         icon: const Icon(Icons.add),
         label: const Text('Nueva tarea'),
       ),
@@ -108,9 +118,7 @@ class TaskListScreen extends StatelessWidget {
         const TaskSearchControls(),
         if (viewModel.visibleTasks.isEmpty)
           const Expanded(
-            child: Center(
-              child: Text('No hay resultados para estos filtros.'),
-            ),
+            child: Center(child: Text('No hay resultados para estos filtros.')),
           )
         else
           Expanded(
@@ -124,9 +132,11 @@ class TaskListScreen extends StatelessWidget {
                   final task = viewModel.visibleTasks[index];
                   return Card(
                     child: ListTile(
-                      leading: Icon(task.isCompleted
-                          ? Icons.check_circle
-                          : Icons.radio_button_unchecked),
+                      leading: Icon(
+                        task.isCompleted
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                      ),
                       title: Text(task.title),
                       subtitle: Text('Prioridad: ${task.priority}'),
                       trailing: const Icon(Icons.chevron_right),

@@ -1,3 +1,56 @@
+## TaskFlow
+
+Aplicación Flutter para que un estudiante organice sus tareas académicas y sepa cuáles siguen pendientes. Permite listar, consultar, crear, editar el título y eliminar tareas, además de buscar y filtrar.
+
+## Requisitos
+
+- Flutter SDK
+- Android SDK y un emulador o teléfono (o Windows con Modo de desarrollador activado)
+- Conexión a internet para consultar la API
+
+## Instalación
+
+```bash
+git clone https://github.com/Yukii034/taskflow.git
+cd taskflow
+flutter pub get
+flutter run
+```
+
+## Arquitectura
+
+View → ViewModel → Repository → TaskApiService → API
+
+| Ruta | Contenido |
+|------|-----------|
+| `lib/main.dart` | Punto de entrada y construcción de dependencias |
+| `lib/app/taskflow_app.dart` | Rutas con `go_router` (`/`, `/task/:id`, `/new`, `/settings`) |
+| `lib/features/tasks/domain/` | Modelo `Task` |
+| `lib/features/tasks/data/` | `TaskApiService` (Dio), `TaskRepository` y sus implementaciones |
+| `lib/features/tasks/presentation/` | Pantallas, `TasksViewModel` y controles de búsqueda |
+| `lib/core/` | `TaskFailure` y preferencias de usuario |
+| `test/` | Pruebas del modelo, ViewModel y widgets |
+
+## API y limitaciones
+
+- API: JSONPlaceholder, `https://jsonplaceholder.typicode.com`
+- Endpoints usados: `GET /todos?userId=2`, `POST /todos`, `PATCH /todos/:id`, `DELETE /todos/:id`
+- Campos que llegan: `id`, `title`, `completed`, `userId`. `description` y `priority` se completan con valores por defecto o se guardan solo localmente.
+- **JSONPlaceholder simula las escrituras: no guarda cambios permanentes.** Al actualizar o reiniciar, vuelven los datos originales.
+- Las tareas nuevas reciben siempre el id 201, y editarlas puede fallar porque no existen realmente en el servidor.
+- El nombre del usuario es una preferencia local (`shared_preferences`), no una sesión autenticada.
+
+## Pruebas
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Capturas
+
+Capturas del funcionamiento de la app en /docs/capturas
+
 ## Alcance de TaskFlow
 
 Problema: necesito organizar actividades académicas y saber cuáles faltan.

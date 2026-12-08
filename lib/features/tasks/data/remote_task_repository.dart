@@ -1,9 +1,10 @@
 import '../domain/task.dart';
 import 'task_api_service.dart';
 import 'task_repository.dart';
-import 'package:dio/dio.dart';
-import '../../../core/task_failure.dart';
 
+import 'package:dio/dio.dart';
+
+import '../../../core/task_failure.dart';
 
 class RemoteTaskRepository implements TaskRepository {
   RemoteTaskRepository(this._apiService);
@@ -22,7 +23,9 @@ class RemoteTaskRepository implements TaskRepository {
         throw const TaskFailure('El servidor tardó demasiado.');
       }
       if (error.response?.statusCode != null) {
-        throw TaskFailure('La API respondió con HTTP ${error.response!.statusCode}.');
+        throw TaskFailure(
+          'La API respondió con HTTP ${error.response!.statusCode}.',
+        );
       }
       throw const TaskFailure('Revisa tu conexión a internet.');
     } on FormatException {
@@ -39,25 +42,33 @@ class RemoteTaskRepository implements TaskRepository {
 
   @override
   Future<Task> createTask(
-    String title, String description, String priority,
+    String title,
+    String description,
+    String priority,
   ) async {
-    try{
-    final response = await _apiService.createTask(title);
-    final task = Task(
-      id: response.id, title: title, description: description,
-      priority: priority, isCompleted: false, userId: response.userId,
-    );
-    _tasks = [..._tasks, task];
-    return task;} on DioException catch (error){
+    try {
+      final response = await _apiService.createTask(title);
+      final task = Task(
+        id: response.id,
+        title: title,
+        description: description,
+        priority: priority,
+        isCompleted: false,
+        userId: response.userId,
+      );
+      _tasks = [..._tasks, task];
+      return task;
+    } on DioException catch (error) {
       throw _translate(error);
     }
   }
 
   @override
   Future<void> updateTask(Task task) async {
-    try{
-    await _apiService.updateTask(task);
-    save(task);} on DioException catch (error){
+    try {
+      await _apiService.updateTask(task);
+      save(task);
+    } on DioException catch (error) {
       throw _translate(error);
     }
   }
@@ -73,13 +84,15 @@ class RemoteTaskRepository implements TaskRepository {
   }
 
   TaskFailure _translate(DioException error) {
-  if (error.type == DioExceptionType.connectionTimeout ||
-      error.type == DioExceptionType.receiveTimeout) {
-    return const TaskFailure('El servidor tardó demasiado.');
+    if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout) {
+      return const TaskFailure('El servidor tardó demasiado.');
+    }
+    if (error.response?.statusCode != null) {
+      return TaskFailure(
+        'La API respondió con HTTP ${error.response!.statusCode}.',
+      );
+    }
+    return const TaskFailure('Revisa tu conexión a internet.');
   }
-  if (error.response?.statusCode != null) {
-    return TaskFailure('La API respondió con HTTP ${error.response!.statusCode}.');
-  }
-  return const TaskFailure('Revisa tu conexión a internet.');
-}
 }
